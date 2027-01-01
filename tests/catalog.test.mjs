@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {aggregateQuestion,recommend,normalizeTaste,sampleProfiles} from '../lib/catalog.mjs';
+import {page,tasteForm} from '../lib/ui.mjs';
+import {ogPNG} from '../lib/og.mjs';
+const sample={week_start:'2026-12-27',responses:[{status:'ok',model_id:'m1',entities:[{id:'a',slug:'osulloc',name:'오설록',rank:1},{id:'a',slug:'osulloc',name:'오설록',rank:2}]},{status:'ok',model_id:'m2',entities:[{id:'b',slug:'other',name:'티타임',rank:1}]},{status:'failed',model_id:'x',entities:[{id:'a'}]}]};
+test('only actual successful responses and no duplicate entity per response',()=>{const a=aggregateQuestion(sample);assert.equal(a[0].mentions,1);assert.equal(a[0].total,2);assert.equal(a[0].week,'2026-12-27')});
+test('exclusions and budget rules',()=>{const t=normalizeTaste({interests:['care'],avoid:['ritual'],style:'미니멀',format:'먹고 없어지는 선물'});assert.equal(recommend(t,10000,{'products-best-general-2':sample}).length,0);assert.equal(recommend(t,40000,{'products-best-general-2':sample})[0].name,'오설록');assert.equal(recommend(sampleProfiles.cozy,40000,{'products-best-general-2':sample}).length,0)});
+test('recipient has no budget or result link; escaped alias',()=>{const html=tasteForm('abc','<x>');assert.ok(html.includes('&lt;x&gt;'));assert.ok(!html.includes('name="budget"'));assert.ok(!html.includes('/result/'))});
+test('SSR metadata and private robots',()=>{const p=page({title:'테스트',desc:'설명',path:'/question/test',content:'<h1>질문</h1>',privatePage:true});assert.ok(p.includes('name="robots" content="noindex,nofollow"'));assert.ok(p.includes('og:image'));assert.ok(p.includes('<h1>질문</h1>'))});
+test('OG PNG signature and distinct per page',()=>{const a=ogPNG('a'),b=ogPNG('b');assert.equal(a[0],137);assert.equal(a.slice(1,4).toString(),'PNG');assert.notDeepEqual(a,b)});
