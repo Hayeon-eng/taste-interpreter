@@ -1,6 +1,30 @@
 # 취향통역소 · Taste Interpreter
 **선물은 서프라이즈로, 취향은 정확하게.**
 
+## V3 심사 개선판 — 데이터부터 바로 확인
+
+**실제 브라우저 캡처** (2027-01-01, 측정 주 2026-12-27)
+
+| 데스크톱 1440×900 | 모바일 390×844 |
+|---|---|
+| ![데스크톱 실제 추천과 제외 비교](desktop-1440.jpg) | ![모바일 실제 추천과 제외 비교](mobile-390.jpg) |
+
+- **[V3 서비스 시연 영상](https://taste-interpreter.vercel.app/video.html)** — 비교·취향 링크·예산 조작·6개 AI 근거를 확인.
+- **[실제 첫 화면](https://taste-interpreter.vercel.app/)** — 가입 없이 예시 취향·예산을 바꾸면 SSR 실제 결과가 달라집니다.
+- **[검증 증빙](https://taste-interpreter.vercel.app/evidence)** — 모바일 390×844 / 데스크톱 1440×900 실시간 viewport 및 실제 데이터 검증 링크.
+- **[빈 추천 상태](https://taste-interpreter.vercel.app/?sample=cozy&budget=10000)** — 실제 가격 가이드로 1만원 예산에서 후보가 없는 경우, 임의 추천을 생성하지 않음을 확인.
+- 사용자 시나리오: 생일까지 7일 남은 친구나 연인의 선물을 퇴근길에 5만원 예산으로 정할 사람. 취향을 비밀로 받고, 후보는 받는 사람에게 공개하지 않습니다.
+- 독창성: GenRank 언급 최상위 후보라도 취향·가격 조건으로 제외될 수 있음을 직접 비교합니다. 2026-12-27 주의 향수 입문 질문에서 Byredo Blanche는 3/6 응답에서 언급되었지만 5만원 예산을 초과하여 제외, CK ONE은 2/6 언급에도 예산·향수 취향을 충족해 추천했습니다. 주얼리 회피를 선택한 경우 4/6 언급 J.Estina도 제외합니다. 각각 상품 자체 시세가 아닌 자체 검토 기준이며 측정 데이터를 조작하지 않았습니다.
+- 실제 6개 AI 플랫폼: ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요. 비교 카드의 AI별 언급을 열어 동일 질문에서 실제 모델별 언급 여부를 확인합니다.
+- 재방문: 받은 취향 링크 보관, 7일 전 캘린더 알림, 새 완료 측정 주 확인 시 실시간 다시 추천. 별도 로그인이나 구독 서비스 필요 없음.
+
+### 개별 SSR 메타데이터와 공식 원문
+1. [질문](https://taste-interpreter.vercel.app/question/perfumes-someone-buying-first-fragrance-ko) — [GenRank 질문 원문](https://www.genrank.com/ko-kr/q/perfumes-someone-buying-first-fragrance-ko)
+2. [브랜드](https://taste-interpreter.vercel.app/brand/ck-one) — [GenRank 엔터티 원문](https://www.genrank.com/ko-kr/e/ck-one)
+3. [카테고리](https://taste-interpreter.vercel.app/category/products-beauty-fragrance) — [GenRank 카테고리 원문](https://www.genrank.com/ko-kr/c/products-beauty-fragrance)
+4. [사이트맵](https://taste-interpreter.vercel.app/sitemap.xml) 및 페이지별 canonical, title, description, 동적 Korean OG PNG.
+
+
 발신자는 관계, 기념일, 검토 예산을 정하고 별도 비밀 결과 링크와 수신자 카드 링크를 발급합니다. 수신자는 선물 후보나 예산을 보지 않고 자신이 좋아하는 분야, 피하고 싶은 분야, 선물 형태와 생일(월·일 선택)을 전달합니다. 발신자만 실제 GenRank 데이터와 취향을 맞춘 추천 근거, 검토 가격 구간, 구매 탐색 링크를 볼 수 있습니다. 취향 서랍에 저장할 수 있고 캘린더 반복 일정과 7일 전 알림 파일을 추가할 수 있습니다.
 
 ## 실행
@@ -16,7 +40,7 @@ npm test
 
 ## 실제 사용한 GenRank.com API v2
 - GET /runs?language=ko&weeks=6: 완료된 한국 에디션 선택. 30분간 재검증 결과 캐시.
-- GET /questions/{slug}/results?language=ko: 공식 선물·생활 관련 질문의 실제 성공 응답별 entity 집계. 취향에 맞는 최대 3개 질문.
+- GET /questions/{slug}/results?language=ko: 공식 선물·생활 관련 질문의 실제 성공 응답별 entity 집계. 취향에 맞는 최대 3개 질문과 회피 근거 1개를 비교. 회피 질문은 실제 추천에서 제외.
 - GET /categories/{key}/rankings?language=ko&limit=18: 공개 카테고리 근거 페이지. 공식 rank/score 표시.
 - GET /entities/{id}/overview?language=ko: 공개 브랜드 근거 페이지.
 응답 캐시를 private Blob에 저장하고 완료된 최신 측정 주가 변경되면 갱신합니다. 새 판이 아직 완성되지 않았을 때는 이전 저장 에디션을 명시하여 사용합니다. 실제 데이터가 없거나 키/네트워크 오류면 숫자·상품을 꾸며내지 않고 오류 및 재시도 상태를 표시합니다. 출처: [GenRank.com](https://www.genrank.com/ko-kr) · [API 문서](https://www.genrank.com/data/api).

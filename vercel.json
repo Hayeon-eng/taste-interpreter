@@ -64,6 +64,14 @@
     {
       "source": "/result/:slug",
       "destination": "/api/index?route=result/:slug"
+    },
+    {
+      "source": "/evidence",
+      "destination": "/api/index?route=evidence"
+    },
+    {
+      "source": "/mobile-review",
+      "destination": "/api/index?route=mobile-review"
     }
   ],
   "functions": {
