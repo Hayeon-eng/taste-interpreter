@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/index?route="
+    },
+    {
+      "source": "/create",
+      "destination": "/api/index?route=create"
+    },
+    {
+      "source": "/demo",
+      "destination": "/api/index?route=demo"
+    },
+    {
+      "source": "/demo/result",
+      "destination": "/api/index?route=demo/result"
+    },
+    {
+      "source": "/saved",
+      "destination": "/api/index?route=saved"
+    },
+    {
+      "source": "/method",
+      "destination": "/api/index?route=method"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/index?route=robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index?route=sitemap.xml"
+    },
+    {
+      "source": "/style.css",
+      "destination": "/api/index?route=style.css"
+    },
+    {
+      "source": "/app.js",
+      "destination": "/api/index?route=app.js"
+    },
+    {
+      "source": "/og",
+      "destination": "/api/index?route=og"
+    },
+    {
+      "source": "/question/:slug",
+      "destination": "/api/index?route=question/:slug"
+    },
+    {
+      "source": "/category/:slug",
+      "destination": "/api/index?route=category/:slug"
+    },
+    {
+      "source": "/brand/:slug",
+      "destination": "/api/index?route=brand/:slug"
+    },
+    {
+      "source": "/card/:slug",
+      "destination": "/api/index?route=card/:slug"
+    },
+    {
+      "source": "/result/:slug",
+      "destination": "/api/index?route=result/:slug"
+    }
+  ],
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30
+    }
+  }
+}
