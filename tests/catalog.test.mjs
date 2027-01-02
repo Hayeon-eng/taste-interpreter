@@ -9,3 +9,14 @@ test('exclusions and budget rules',()=>{const t=normalizeTaste({interests:['care
 test('recipient has no budget or result link; escaped alias',()=>{const html=tasteForm('abc','<x>');assert.ok(html.includes('&lt;x&gt;'));assert.ok(!html.includes('name="budget"'));assert.ok(!html.includes('/result/'))});
 test('SSR metadata and private robots',()=>{const p=page({title:'테스트',desc:'설명',path:'/question/test',content:'<h1>질문</h1>',privatePage:true});assert.ok(p.includes('name="robots" content="noindex,nofollow"'));assert.ok(p.includes('og:image'));assert.ok(p.includes('<h1>질문</h1>'))});
 test('OG PNG signature and distinct per page',()=>{const a=ogPNG('a'),b=ogPNG('b');assert.equal(a[0],137);assert.equal(a.slice(1,4).toString(),'PNG');assert.notDeepEqual(a,b)});
+import {contrastCases,avoidedCases,selectionSummary} from '../lib/catalog.mjs';
+import {homeLive} from '../lib/ui.mjs';
+test('first HTML includes real contrasted row source, measurement and input actions',()=>{
+ const a={...sampleProfiles.cozy,interests:['ritual'],avoid:['jewel']};
+ const r={week_start:'2026-12-27',question:{text:'향수 입문 질문'},models:[{model_id:'openai/gpt',name:'GPT'}],responses:[{status:'ok',model_id:'openai/gpt',entities:[{id:'x',name:'Byredo Blanche',slug:'byredo-blanche',rank:1},{id:'y',name:'CK ONE',slug:'ck-one',rank:2}]},{status:'ok',model_id:'anthropic/claude',entities:[{id:'x',name:'Byredo Blanche',slug:'byredo-blanche',rank:1}]}]};
+ const m={'perfumes-someone-buying-first-fragrance-ko':r};const gifts=recommend(a,50000,m);const contrasts=contrastCases(a,50000,m,gifts);assert.equal(contrasts[0].kind,'budget');assert.equal(contrasts[0].top.mentions,2);assert.equal(contrasts[0].alternative.mentions,1);
+ const h=homeLive({taste:a,sample:'cozy',budget:50000,gifts,contrasts,avoided:[],errors:[],selection:selectionSummary(a,50000,m)});
+ assert.ok(h.includes('Byredo Blanche')&&h.includes('CK ONE')&&h.includes('2026-12-27')&&h.includes('genrank.com/ko-kr/e/')&&h.includes('genrank.com/ko-kr/q/'));
+ assert.ok(h.includes('name="budget"')&&h.includes('name="sample"'));
+ const e=homeLive({taste:a,sample:'cozy',budget:10000,gifts:[],contrasts:[],avoided:[],errors:[]});assert.ok(e.includes('현재 예산에서 확인 가능한 추천 후보가 없습니다'));
+});
